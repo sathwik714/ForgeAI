@@ -1,0 +1,32 @@
+name: ForgeRL checks
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  verify:
+    strategy:
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+        python: ['3.11', '3.13']
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+      - run: python -m unittest discover -v
+      - run: python -m forgerl demo
+      - run: python -m forgerl replay runs/demo/learned-1/test-guard-7/trajectory.jsonl
+  container:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - run: docker pull python:3.13-alpine
+      - run: python -m unittest tests.test_environment.InterpreterTests.test_live_docker
+        env:
+          FORGERL_DOCKER_TEST: '1'

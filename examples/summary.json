@@ -1,0 +1,64 @@
+[
+  {
+    "agent": "fixed",
+    "edit_budget": 1,
+    "solved": 8,
+    "total": 18,
+    "mean_reward": 0.465185,
+    "failed": [
+      "test-product-7",
+      "test-floor-7",
+      "test-remainder-7",
+      "test-guard-7",
+      "test-syntax-7",
+      "test-product-8",
+      "test-floor-8",
+      "test-remainder-8",
+      "test-guard-8",
+      "test-syntax-8"
+    ]
+  },
+  {
+    "agent": "fixed",
+    "edit_budget": 3,
+    "solved": 10,
+    "total": 18,
+    "mean_reward": 0.598889,
+    "failed": [
+      "test-floor-7",
+      "test-remainder-7",
+      "test-guard-7",
+      "test-syntax-7",
+      "test-floor-8",
+      "test-remainder-8",
+      "test-guard-8",
+      "test-syntax-8"
+    ]
+  },
+  {
+    "agent": "learned",
+    "edit_budget": 1,
+    "solved": 14,
+    "total": 18,
+    "mean_reward": 0.780278,
+    "failed": [
+      "test-sum-7",
+      "test-product-7",
+      "test-sum-8",
+      "test-product-8"
+    ]
+  },
+  {
+    "agent": "learned",
+    "edit_budget": 3,
+    "solved": 14,
+    "total": 18,
+    "mean_reward": 0.774722,
+    "failed": [
+      "test-sum-7",
+      "test-product-7",
+      "test-sum-8",
+      "test-product-8"
+    ]
+  }
+]

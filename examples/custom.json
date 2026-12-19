@@ -1,0 +1,9 @@
+{
+  "id": "orders",
+  "split": "test",
+  "issue": "Multiply a by b to get an order subtotal. Add the delivery fee of 12.",
+  "source": "def solve(a, b):\n    return (a + b) + 12\n",
+  "public": [[2, 3, 18], [10, 4, 52]],
+  "private": [[17, 2, 46], [4, 0, 12]],
+  "regression": [[2, 2, 16], [0, 0, 12]]
+}
