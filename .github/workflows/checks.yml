@@ -27,6 +27,6 @@ jobs:
         with:
           python-version: '3.13'
       - run: docker pull python:3.13-alpine
-      - run: python -m unittest tests.test_environment.InterpreterTests.test_live_docker
+      - run: python -m unittest tests.test_environment
         env:
           FORGERL_DOCKER_TEST: '1'

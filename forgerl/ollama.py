@@ -39,6 +39,9 @@ Allowed code is a single def solve(a, b) with a single return. Use small integer
 a, b, +, -, *, //, %, comparisons, conditional expressions. Return an int. No calls.
 The final step is reserved for submission. Available skills follow.
 """ + "\n".join(docs.values())
+    if "src/stock.py" in initial["files"]:
+        system += ("\nFor this task read src/stock.py as well. Keep from stock import clamp "
+                   "and call clamp(value, limit) once. No other calls or imports.")
     messages = [{"role":"system","content":system}, {"role":"user","content":json.dumps(initial)}]
     while not env.done:
         if env.steps + 1 == env.limit:

@@ -10,6 +10,7 @@ from .sandbox import Rejected, execute
 TARGET = "src/solution.py"
 PUBLIC = "tests/public.json"
 ISSUE = "ISSUE.md"
+STOCK = "src/stock.py"
 
 
 def grade(task, source, backend, steps, limit):
@@ -18,7 +19,7 @@ def grade(task, source, backend, steps, limit):
     lines = list(difflib.ndiff(task.source.splitlines(), source.splitlines()))
     changes = sum(line[:2] in ("+ ", "- ") for line in lines)
     try:
-        values = execute(source, [(a,b) for a,b,_ in cases], backend)
+        values = execute(source, [(a,b) for a,b,_ in cases], backend, task.stock)
     except Rejected:
         return {"solved": False, "reward": 0.0, "reason": "invalid program"}
     if not changes:
@@ -62,6 +63,8 @@ class Environment:
         self.root = Path(self._tmp.name)
         self.original = {TARGET: self.task.source, ISSUE: self.task.issue,
                          PUBLIC: json.dumps(self.task.public)}
+        if self.task.stock:
+            self.original[STOCK] = self.task.stock
         for name, content in self.original.items():
             file = self.root / name
             file.parent.mkdir(exist_ok=True)
@@ -100,7 +103,7 @@ class Environment:
 
     def public_tests(self):
         try:
-            values = execute(self.source, [(a,b) for a,b,_ in self.task.public], self.backend)
+            values = execute(self.source, [(a,b) for a,b,_ in self.task.public], self.backend, self.task.stock)
         except Rejected as exc:
             return {"ok": False, "error": str(exc)}
         failures = [{"args": [a,b], "expected": y, "actual": value}

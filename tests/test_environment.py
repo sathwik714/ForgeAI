@@ -123,3 +123,37 @@ class InterpreterTests(unittest.TestCase):
     def test_live_docker(self):
         src = "def solve(a,b): return a // b"
         self.assertEqual(execute(src, [(-5,2),(1,0)], "docker"), [-3,"ZeroDivisionError"])
+
+
+class InventoryTests(unittest.TestCase):
+    def setUp(self):
+        self.task = Task.load("examples/inventory")
+
+    def test_repair_and_restrict_helper(self):
+        from forgerl.policy import Policy, run_agent
+        with Environment(self.task) as env:
+            result, _ = run_agent(env, Policy())
+            self.assertTrue(result["solved"])
+            self.assertEqual(env.events[2]["action"]["path"], "src/stock.py")
+            env.reset()
+            step = env.step({"tool":"edit","path":"src/stock.py","source":"changed"})
+            self.assertEqual(step[-1]["reason"], "integrity violation")
+
+    def test_contract(self):
+        for src in (self.task.source.replace("stock", "other"),
+                    self.task.source.replace("clamp(a + b, a)", "a + b"),
+                    self.task.source.replace("clamp(a + b, a)", "clamp(clamp(a, b), a)"),
+                    self.task.source.replace("clamp(a + b, a)", "other(a, b)")):
+            with self.assertRaises(Rejected):
+                execute(src, [(10, 3)], stock=self.task.stock)
+
+    def test_worker_syntax(self):
+        from forgerl.sandbox import WORKER
+        compile(WORKER, "worker.py", "exec")
+
+    @unittest.skipUnless(os.environ.get("FORGERL_DOCKER_TEST") == "1", "Docker opt-in")
+    def test_container_repair(self):
+        from forgerl.policy import Policy, run_agent
+        with Environment(self.task, "docker") as env:
+            result, _ = run_agent(env, Policy())
+            self.assertTrue(result["solved"])

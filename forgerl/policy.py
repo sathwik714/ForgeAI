@@ -5,7 +5,7 @@ import random
 import re
 from pathlib import Path
 
-from .environment import Environment, TARGET
+from .environment import Environment, TARGET, STOCK
 
 # Each entry selects a skill and one implementation of that skill.
 MOVES = {
@@ -76,6 +76,8 @@ def run_agent(env, policy, attempts=3, force=None):
     available = skills()
     initial, _ = env.reset()
     source = env.step({"tool":"read", "path":TARGET})[0]["content"]
+    if STOCK in initial["files"]:
+        env.step({"tool":"read", "path":STOCK})
     diagnosis = env.step({"tool":"test"})[0]
     context = features(initial["issue"], diagnosis)
     probs = policy.probabilities(context)

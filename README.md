@@ -23,6 +23,17 @@ In the last example, the original function divides by zero. The policy observes 
 +    return ((a // b if b else 0)) + 7
 ```
 
+## Try a two-module repair
+
+The [inventory fixture](examples/inventory) contains a protected stock-limit helper, a faulty order calculation, the issue and public tests. The grader lives outside the working tree. After running the demo, try
+
+```shell
+python -m forgerl run --fixture examples/inventory --policy runs/demo/policy.json --out runs/inventory
+python -m forgerl replay runs/inventory/trajectory.jsonl --fixture examples/inventory
+```
+
+For eight items in stock and three reserved, the broken code adds the reservation and caps the answer at eight. The repair subtracts three to return five. The helper still clamps negative values to zero. Look at the [recorded trace](examples/inventory.jsonl) to see the original error and public test results.
+
 ## Reference experiment
 
 Measured on the bundled tasks with seed 42, 25 epochs, and the local interpreter. The fixed baseline tries applicable edits in declaration order. The trained policy ranks the same edits. Both skip unchanged and duplicate proposals at evaluation time.
@@ -70,7 +81,7 @@ Only fully correct submissions receive the last two bonuses. A protected-file ed
 
 ## Execution boundary
 
-The local backend interprets a small Python expression tree. It never executes model-supplied Python on the host. The grammar allows one `solve(a, b)` function returning integer arithmetic, comparisons and conditionals. Calls, imports, loops, arbitrary files and shell commands are unavailable. The model cannot read private cases through the tools. A person with access to this source repository can inspect the fixtures.
+The local backend interprets a small Python expression tree. It never executes model-supplied Python on the host. The grammar allows one `solve(a, b)` function returning integer arithmetic, comparisons and conditionals. The inventory fixture additionally permits a single import from its protected stock module and one call to its validated clamp function. General imports, arbitrary calls, loops, shell commands and access to other files are unavailable. The model cannot read private cases through the tools. A person with access to this source repository can inspect the fixtures.
 
 For an isolated CPython check, start Docker with Linux containers, then run
 

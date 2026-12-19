@@ -13,6 +13,7 @@ class Task:
     public: tuple
     private: tuple
     regression: tuple
+    stock: str = ""
 
     def __post_init__(self):
         if self.split not in ("train", "validation", "test"):
@@ -32,7 +33,15 @@ class Task:
 
     @classmethod
     def load(cls, path):
-        return cls(**json.loads(Path(path).read_text(encoding="utf8")))
+        path = Path(path)
+        if path.is_dir():
+            repo = path / "repo"
+            def read(name):
+                return (repo / name).read_text(encoding="utf8")
+            return cls(**json.loads((path/"grader.json").read_text(encoding="utf8")),
+                       issue=read("ISSUE.md"), source=read("src/solution.py"),
+                       stock=read("src/stock.py"), public=json.loads(read("tests/public.json")))
+        return cls(**json.loads(path.read_text(encoding="utf8")))
 
 
 def suite(split):
